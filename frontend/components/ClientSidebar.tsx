@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Client } from "@/lib/types";
-import { Search, Plus, User, Building } from "lucide-react";
+import { Search, Plus, User, Building, Bug, MessageSquare, Shield } from "lucide-react";
 import NewClientModal from "./NewClientModal";
 
 interface Props {
@@ -23,9 +23,9 @@ export default function ClientSidebar({ clients, selectedClient, onSelectClient,
       {/* Logo */}
       <div className="p-6 border-b border-[#2A2D3E] flex items-center gap-3">
         <div className="w-8 h-8 rounded-lg bg-[#6C63FF] flex items-center justify-center font-bold text-white shadow-lg">
-          M
+          R
         </div>
-        <span className="font-bold text-xl tracking-tight">MemoryAI</span>
+        <span className="font-bold text-xl tracking-tight">RecallOS</span>
       </div>
 
       {/* Search & Actions */}
@@ -72,6 +72,19 @@ export default function ClientSidebar({ clients, selectedClient, onSelectClient,
             No clients found.
           </div>
         )}
+      </div>
+
+      {/* Footer Links */}
+      <div className="p-4 border-t border-[#2A2D3E] text-xs text-[#8B8FA8] space-y-3 bg-[#1A1D27]">
+        <button className="flex items-center gap-2 hover:text-white transition-colors w-full text-left" onClick={() => alert("Bug report feature coming soon.")}>
+          <Bug className="h-3.5 w-3.5" /> Report a Bug
+        </button>
+        <button className="flex items-center gap-2 hover:text-white transition-colors w-full text-left" onClick={() => alert("Feedback feature coming soon.")}>
+          <MessageSquare className="h-3.5 w-3.5" /> Send Feedback
+        </button>
+        <button className="flex items-center gap-2 hover:text-white transition-colors w-full text-left" onClick={() => alert("Privacy Policy coming soon.")}>
+          <Shield className="h-3.5 w-3.5" /> Privacy Policy
+        </button>
       </div>
 
       {showNewClient && (
