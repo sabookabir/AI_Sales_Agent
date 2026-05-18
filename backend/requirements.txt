@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+supabase
+groq
+pydantic
+pydantic-settings
+python-dotenv
+httpx
