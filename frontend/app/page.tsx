@@ -38,7 +38,9 @@ export default function Dashboard() {
       
       const l = await getLogs(selectedClient?.id);
       setLogs(l);
-    } catch (e) {}
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const fetchClientData = async (client: Client) => {
@@ -55,17 +57,21 @@ export default function Dashboard() {
       }
       
       fetchStatsAndLogs();
-    } catch (e) {}
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   useEffect(() => {
     fetchClients();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (selectedClient) {
       fetchClientData(selectedClient);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedClient]);
 
   return (

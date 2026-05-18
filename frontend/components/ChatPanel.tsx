@@ -114,7 +114,7 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
         {messages.map((m, i) => (
           <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
             <span className="text-xs text-[#8B8FA8] mb-1 px-1">
-              {m.role === 'user' ? 'You' : 'MemoryAI Assistant'}
+              {m.role === 'user' ? 'You' : 'RecallOS Assistant'}
             </span>
             <div 
               className={`max-w-[80%] rounded-xl p-4 ${
@@ -138,7 +138,7 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
         
         {isLoading && (
           <div className="flex flex-col items-start">
-            <span className="text-xs text-[#8B8FA8] mb-1 px-1">MemoryAI Assistant</span>
+            <span className="text-xs text-[#8B8FA8] mb-1 px-1">RecallOS Assistant</span>
             <div className="bg-[#1A1D27] border border-[#2A2D3E] rounded-xl rounded-tl-none p-4 flex gap-1.5 items-center">
               <div className="w-2 h-2 rounded-full bg-[#6C63FF] animate-bounce" style={{ animationDelay: "0ms" }} />
               <div className="w-2 h-2 rounded-full bg-[#6C63FF] animate-bounce" style={{ animationDelay: "150ms" }} />
