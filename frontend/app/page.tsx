@@ -6,8 +6,10 @@ import ChatPanel from "@/components/ChatPanel";
 import MemoryPanel from "@/components/MemoryPanel";
 import RuntimeLogs from "@/components/RuntimeLogs";
 import StatBar from "@/components/StatBar";
+import SettingsModal from "@/components/SettingsModal";
 import { getClients, getClientMemory, getStats, getLogs, getClientSessions } from "@/lib/api";
 import { Client, Memory, Session, Log, Stats } from "@/lib/types";
+import { ChevronUp, ChevronDown } from "lucide-react";
 
 export default function Dashboard() {
   const [clients, setClients] = useState<Client[]>([]);
@@ -15,9 +17,13 @@ export default function Dashboard() {
   
   const [memories, setMemories] = useState<Memory[]>([]);
   const [currentSession, setCurrentSession] = useState<Session | null>(null);
+  const [isMemoryLoading, setIsMemoryLoading] = useState(false);
   
   const [logs, setLogs] = useState<Log[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
+
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const fetchClients = async () => {
     try {
@@ -42,11 +48,11 @@ export default function Dashboard() {
   };
 
   const fetchClientData = async (client: Client) => {
+    setIsMemoryLoading(true);
     try {
       const mems = await getClientMemory(client.id);
       setMemories(mems);
       
-      // we just get the latest session or leave it null for a new one
       const sessions = await getClientSessions(client.id);
       if (sessions && sessions.length > 0) {
         setCurrentSession(sessions[0]);
@@ -55,7 +61,11 @@ export default function Dashboard() {
       }
       
       fetchStatsAndLogs();
-    } catch (e) {}
+    } catch (e) {
+    } finally {
+      // Small simulated delay to show skeleton loaders
+      setTimeout(() => setIsMemoryLoading(false), 800);
+    }
   };
 
   useEffect(() => {
@@ -69,36 +79,65 @@ export default function Dashboard() {
   }, [selectedClient]);
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
-      {/* Left Sidebar - 20% */}
-      <div className="w-1/5 h-full border-r border-border bg-card">
+    <div className="flex h-screen w-full overflow-hidden bg-background text-textMain">
+      
+      {/* Left Sidebar - 20% Desktop, hidden on mobile */}
+      <div className="hidden md:flex flex-col w-1/4 lg:w-1/5 h-full border-r border-border bg-background z-10">
         <ClientSidebar 
           clients={clients} 
           selectedClient={selectedClient} 
           onSelectClient={setSelectedClient} 
           onRefresh={fetchClients}
+          onSettingsClick={() => setShowSettings(true)}
         />
       </div>
 
-      {/* Center Panel - 60% */}
-      <div className="w-3/5 h-full flex flex-col relative bg-background">
+      {showSettings && (
+        <SettingsModal onClose={() => setShowSettings(false)} />
+      )}
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col relative min-w-0">
+        
+        {/* Top Stat Bar */}
         <StatBar stats={stats} />
-        <ChatPanel 
-          client={selectedClient} 
-          session={currentSession} 
-          onSessionUpdate={setCurrentSession}
-          onActivity={fetchStatsAndLogs}
-          onMemoryRefresh={() => { if(selectedClient) fetchClientData(selectedClient) }}
-        />
-      </div>
+        
+        <div className="flex-1 flex overflow-hidden">
+          {/* Chat Panel - 60% Desktop, 100% Mobile/Tablet */}
+          <div className="flex-1 flex flex-col relative h-full">
+            <ChatPanel 
+              client={selectedClient} 
+              session={currentSession} 
+              onSessionUpdate={setCurrentSession}
+              onActivity={fetchStatsAndLogs}
+              onMemoryRefresh={() => { if(selectedClient) fetchClientData(selectedClient) }}
+            />
+          </div>
 
-      {/* Right Sidebar - 20% */}
-      <div className="w-1/5 h-full flex flex-col border-l border-border bg-card">
-        <div className="flex-1 overflow-y-auto">
-          <MemoryPanel memories={memories} />
+          {/* Right Sidebar (Memory) - 20% Desktop, hidden on tablet/mobile */}
+          <div className="hidden xl:flex flex-col w-[300px] 2xl:w-1/4 h-full border-l border-border bg-card">
+             <MemoryPanel memories={memories} isLoading={isMemoryLoading} />
+          </div>
         </div>
-        <div className="h-[40%] border-t border-border bg-background">
-          <RuntimeLogs logs={logs} sessionCost={stats?.total_cost_usd || 0} />
+
+        {/* Collapsible Bottom Drawer for Logs */}
+        <div 
+          className={`absolute bottom-0 left-0 right-0 bg-card border-t border-border transition-all duration-300 ease-in-out flex flex-col shadow-2xl z-20 ${
+            isDrawerOpen ? 'h-1/2 md:h-2/5' : 'h-10'
+          }`}
+        >
+          {/* Drawer Handle */}
+          <button 
+            onClick={() => setIsDrawerOpen(!isDrawerOpen)}
+            className="h-10 w-full flex items-center justify-center hover:bg-cardHover active:bg-primary/10 active:text-primary transition-all active:transition-none border-b border-border/50 text-textMuted hover:text-textMain gap-2 text-xs font-medium uppercase tracking-wider"
+          >
+            {isDrawerOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+            Runtime Logs & Cost Metrics
+          </button>
+          
+          <div className="flex-1 overflow-hidden opacity-100 transition-opacity duration-300">
+             {isDrawerOpen && <RuntimeLogs logs={logs} sessionCost={stats?.total_cost_usd || 0} />}
+          </div>
         </div>
       </div>
     </div>

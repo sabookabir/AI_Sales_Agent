@@ -4,29 +4,41 @@
 
 @layer base {
   body {
-    @apply bg-background text-textMain font-sans;
+    @apply bg-background text-textMain antialiased selection:bg-primary/30;
+    background-image: 
+      radial-gradient(circle at 0% 0%, rgba(108, 99, 255, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 100% 100%, rgba(6, 182, 212, 0.08) 0%, transparent 40%);
+    background-attachment: fixed;
   }
 }
 
-/* Scrollbar styling for sleek dark mode */
+/* Minimalist Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0D0F14;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2A2D3E;
-  border-radius: 4px;
+  background: #202330;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6C63FF;
+  background: #878C9E;
 }
 
-.glass-panel {
-  @apply bg-card border border-border bg-opacity-70 backdrop-blur-md;
+/* Skeleton animation */
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite linear;
+  background: linear-gradient(to right, #161922 4%, #202330 25%, #161922 36%);
+  background-size: 1000px 100%;
 }

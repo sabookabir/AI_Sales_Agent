@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Client, Session, Message } from "@/lib/types";
 import { sendChatMessage } from "@/lib/api";
-import { Send, FileText } from "lucide-react";
+import { Send, FileText, CornerDownLeft, Loader2, User } from "lucide-react";
 import FollowUpModal from "./FollowUpModal";
 
 interface Props {
@@ -20,10 +20,12 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
   const [isLoading, setIsLoading] = useState(false);
   const [showFollowUp, setShowFollowUp] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  
+  // Streaming state
+  const [streamingMessage, setStreamingMessage] = useState<string>("");
+  const [isStreaming, setIsStreaming] = useState(false);
 
   useEffect(() => {
-    // Reset messages when client changes.
-    // In a real app we'd fetch message history, but for demo we start fresh or from context
     setMessages([]);
   }, [client]);
 
@@ -31,7 +33,22 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, isLoading]);
+  }, [messages, isLoading, streamingMessage]);
+
+  const simulateStreaming = async (fullText: string) => {
+    setIsStreaming(true);
+    let currentText = "";
+    
+    // Simulate high-speed Groq streaming (chunk sizes and small delays)
+    for (let i = 0; i < fullText.length; i += 3) {
+      currentText += fullText.substring(i, i + 3);
+      setStreamingMessage(currentText);
+      await new Promise(r => setTimeout(r, 10)); // very fast stream
+    }
+    
+    setStreamingMessage("");
+    setIsStreaming(false);
+  };
 
   const handleSend = async () => {
     if (!input.trim() || !client) return;
@@ -48,6 +65,11 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
         session_id: session?.id
       });
       
+      setIsLoading(false);
+      
+      // Simulate streaming the response before adding to messages array
+      await simulateStreaming(data.response);
+      
       const asstMsg: Message = {
         role: "assistant",
         content: data.response,
@@ -59,123 +81,169 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
       setMessages(prev => [...prev, asstMsg]);
       
       if (!session) {
-        // If we didn't have a session, we now have one
         onSessionUpdate({ id: data.session_id, client_id: client.id, started_at: new Date().toISOString() });
       }
       
       onActivity();
-      // Wait a bit for background memory extraction to finish
-      setTimeout(() => onMemoryRefresh(), 2000);
+      onMemoryRefresh();
       
     } catch (e) {
       console.error(e);
-    } finally {
       setIsLoading(false);
     }
   };
 
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 128)}px`;
+    }
+  }, [input]);
+
   if (!client) {
-    return <div className="flex-1 flex items-center justify-center text-[#8B8FA8]">Select a client to start</div>;
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center text-textMuted bg-background relative">
+        <div className="w-16 h-16 mb-4 rounded bg-card border border-border flex items-center justify-center">
+          <span className="text-xl opacity-50">✦</span>
+        </div>
+        <h2 className="text-sm font-semibold text-textMain tracking-tight">MemoryAI Canvas</h2>
+        <p className="mt-2 text-xs max-w-sm text-center leading-relaxed text-textMuted/80">
+          Select a client from the sidebar or start a <strong className="text-primary font-medium">New Session</strong> to begin processing context and initiating interaction.
+        </p>
+      </div>
+    );
   }
 
   const getModelBadgeColor = (model?: string) => {
     if (!model) return "";
-    if (model.includes("70b")) return "bg-red-500/20 text-red-400 border-red-500/30";
-    if (model.includes("mixtral")) return "bg-amber-500/20 text-amber-400 border-amber-500/30";
-    return "bg-green-500/20 text-green-400 border-green-500/30"; // 8b
+    if (model.includes("70b")) return "text-danger bg-danger/10 border-danger/20";
+    if (model.includes("mixtral")) return "text-warning bg-warning/10 border-warning/20";
+    return "text-success bg-success/10 border-success/20"; // 8b
   };
 
   return (
-    <div className="flex-1 flex flex-col relative">
-      {/* Follow up button positioned absolute top right of the chat area */}
+    <div className="flex-1 flex flex-col relative bg-background">
+
       {messages.length > 0 && session && (
-        <div className="absolute top-4 right-4 z-10">
+        <div className="absolute top-4 right-4 z-10 hidden sm:block">
           <button 
             onClick={() => setShowFollowUp(true)}
-            className="flex items-center gap-2 bg-[#1A1D27] border border-[#2A2D3E] hover:border-[#6C63FF] text-[#E8E9F0] px-3 py-1.5 rounded-md text-sm shadow-md transition-colors"
+            className="flex items-center gap-1.5 bg-card hover:bg-cardHover active:scale-[0.98] active:bg-primary/30 active:text-primary active:border-primary/50 border border-border text-textMain px-3 py-1.5 rounded shadow-sm text-xs font-medium transition-all active:transition-none"
           >
-            <FileText className="h-4 w-4 text-[#6C63FF]" /> Generate Follow-up
+            <FileText className="h-3.5 w-3.5 text-primary" /> Generate Follow-up
           </button>
         </div>
       )}
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-6">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 md:px-12 py-5 space-y-6 z-10 custom-scrollbar">
         {messages.length === 0 && (
-          <div className="text-center text-[#8B8FA8] mt-20">
-            <div className="w-16 h-16 bg-[#1A1D27] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#2A2D3E]">
-              <span className="text-2xl">👋</span>
+          <div className="flex flex-col items-center justify-center h-full text-textMuted mt-16 space-y-4 animate-fade-in">
+            <div className="w-10 h-10 rounded-full border border-border bg-card flex items-center justify-center shadow-sm">
+              <User className="h-4 w-4 text-primary" />
             </div>
-            <h3 className="text-lg font-medium text-[#E8E9F0] mb-2">Start conversation with {client.name}</h3>
-            <p className="text-sm">Hindsight will automatically recall past memories to personalize the chat.</p>
+            <div className="text-center">
+              <h3 className="text-sm font-semibold text-textMain tracking-tight">Active Context: {client.name}</h3>
+              <p className="text-[11px] text-textMuted mt-1 font-medium">Memory router initialized.</p>
+            </div>
           </div>
         )}
 
         {messages.map((m, i) => (
-          <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-            <span className="text-xs text-[#8B8FA8] mb-1 px-1">
-              {m.role === 'user' ? 'You' : 'MemoryAI Assistant'}
-            </span>
-            <div 
-              className={`max-w-[80%] rounded-xl p-4 ${
-                m.role === 'user' 
-                  ? 'bg-[#6C63FF] text-white rounded-tr-none' 
-                  : 'bg-[#1A1D27] border border-[#2A2D3E] text-[#E8E9F0] rounded-tl-none'
-              }`}
-            >
-              <p className="whitespace-pre-wrap text-sm leading-relaxed">{m.content}</p>
+          <div key={i} className={`flex gap-3 max-w-4xl mx-auto animate-slide-up`} style={{ animationDelay: `${i * 0.05}s` }}>
+            {/* Avatar */}
+            <div className={`w-8 h-8 rounded shrink-0 flex items-center justify-center text-xs font-bold ${m.role === 'user' ? 'bg-gradient-to-br from-primary to-blue-500 text-white shadow-sm' : 'bg-card border border-border text-textMain'}`}>
+              {m.role === 'user' ? 'U' : 'AI'}
             </div>
-            {m.role === 'assistant' && m.model_used && (
-              <div className="flex items-center gap-2 mt-2">
-                <span className={`text-[10px] px-2 py-0.5 rounded-full border ${getModelBadgeColor(m.model_used)}`}>
-                  {m.model_used.replace("-8192", "").replace("-32768", "")}
-                </span>
-                <span className="text-[10px] text-[#8B8FA8]">{m.latency_ms}ms</span>
-              </div>
-            )}
+            
+            <div className="flex-1 min-w-0 pt-1">
+               <div className={`font-semibold text-xs mb-1 ${m.role === 'user' ? 'text-primary' : 'text-textMain'}`}>
+                 {m.role === 'user' ? 'You' : 'MemoryAI'}
+               </div>
+               <div className={`text-[14px] leading-relaxed whitespace-pre-wrap ${m.role === 'user' ? 'text-textMain' : 'text-textMain/90'}`}>
+                 {m.content}
+               </div>
+               
+               {m.role === 'assistant' && m.model_used && (
+                 <div className="flex items-center gap-2 mt-3">
+                   <span className={`text-[9px] px-1.5 py-0.5 rounded border font-mono font-bold uppercase tracking-wider ${getModelBadgeColor(m.model_used)}`}>
+                     {m.model_used.replace("-8192", "").replace("-32768", "")}
+                   </span>
+                   <span className="text-[10px] text-textMuted font-mono">{m.latency_ms}ms</span>
+                 </div>
+               )}
+            </div>
           </div>
         ))}
         
+        {/* Loading / Thinking State */}
         {isLoading && (
-          <div className="flex flex-col items-start">
-            <span className="text-xs text-[#8B8FA8] mb-1 px-1">MemoryAI Assistant</span>
-            <div className="bg-[#1A1D27] border border-[#2A2D3E] rounded-xl rounded-tl-none p-4 flex gap-1.5 items-center">
-              <div className="w-2 h-2 rounded-full bg-[#6C63FF] animate-bounce" style={{ animationDelay: "0ms" }} />
-              <div className="w-2 h-2 rounded-full bg-[#6C63FF] animate-bounce" style={{ animationDelay: "150ms" }} />
-              <div className="w-2 h-2 rounded-full bg-[#6C63FF] animate-bounce" style={{ animationDelay: "300ms" }} />
+          <div className={`flex gap-3 max-w-4xl mx-auto animate-fade-in`}>
+            <div className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-xs font-bold bg-card border border-border text-textMain animate-color-cycle shadow-[0_0_10px_rgba(108,99,255,0.2)]">
+              AI
+            </div>
+            <div className="flex-1 min-w-0 pt-2 flex items-center gap-2 text-primary text-xs font-medium animate-color-cycle">
+               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Thinking...
             </div>
           </div>
         )}
+        
+        {/* Streaming State */}
+        {isStreaming && (
+          <div className={`flex gap-3 max-w-4xl mx-auto animate-fade-in`}>
+            <div className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-xs font-bold bg-card border border-border text-textMain">
+              AI
+            </div>
+            <div className="flex-1 min-w-0 pt-1">
+               <div className="font-semibold text-xs text-textMain mb-1">MemoryAI</div>
+               <div className="text-[14px] leading-relaxed text-textMain/90 whitespace-pre-wrap">
+                 {streamingMessage}<span className="inline-block w-1.5 h-3.5 ml-0.5 bg-primary animate-color-cycle shadow-[0_0_8px_rgba(108,99,255,0.8)]" />
+               </div>
+            </div>
+          </div>
+        )}
+        <div className="h-10" /> {/* Bottom padding */}
       </div>
 
-      {/* Input */}
-      <div className="p-4 bg-[#0D0F14] border-t border-[#2A2D3E]">
-        <div className="relative flex items-end gap-2 bg-[#1A1D27] border border-[#2A2D3E] rounded-xl p-2 focus-within:border-[#6C63FF] transition-colors shadow-sm max-w-4xl mx-auto">
-          <textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-              }
-            }}
-            placeholder={`Message regarding ${client.name}...`}
-            className="w-full max-h-32 bg-transparent text-[#E8E9F0] placeholder-[#8B8FA8] p-2 focus:outline-none resize-none text-sm leading-relaxed"
-            rows={1}
-            style={{ minHeight: "44px" }}
-          />
-          <button 
-            onClick={handleSend}
-            disabled={!input.trim() || isLoading}
-            className="p-2.5 rounded-lg bg-[#6C63FF] text-white hover:bg-[#5a52d5] disabled:opacity-50 disabled:hover:bg-[#6C63FF] transition-colors mb-0.5"
-          >
-            <Send className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="text-center mt-2 text-[10px] text-[#8B8FA8]">
-          Responses are powered by Groq and routed via Cascadeflow based on task complexity.
-        </div>
+      {/* Input Area */}
+      <div className="p-4 border-t border-border/50 bg-background/80 backdrop-blur z-20 shrink-0">
+        <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="max-w-4xl mx-auto relative group">
+          {/* Subtle gradient glow effect behind input */}
+          <div className="absolute -inset-0.5 bg-gradient-to-r from-primary via-blue-500 to-purple-500 rounded-xl opacity-20 group-focus-within:opacity-100 blur-sm transition-all duration-500 pointer-events-none"></div>
+          
+          <div className="relative bg-card border border-border rounded-xl flex flex-col overflow-hidden focus-within:border-primary/50 transition-colors shadow-inner">
+            <textarea
+              ref={textareaRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
+              placeholder={`Message ${client.name}...`}
+              className="w-full bg-transparent text-textMain placeholder-textMuted/50 px-4 py-3 focus:outline-none resize-none text-[14px] leading-relaxed rounded-t-xl custom-scrollbar"
+              rows={1}
+              style={{ minHeight: "44px", height: "auto" }}
+            />
+            <div className="flex justify-between items-center p-2 bg-card/50 rounded-b-xl border-t border-border/30">
+              <div className="text-[10px] text-textMuted flex items-center gap-1.5 ml-1">
+                <span className="font-mono bg-cardHover px-1 rounded border border-border">Enter</span> to send
+              </div>
+              <button 
+                type="submit"
+                title="Send Message (Enter)"
+                disabled={!input.trim() || isLoading || isStreaming}
+                className="p-1.5 rounded bg-primary text-white hover:bg-primaryHover active:scale-95 disabled:active:scale-100 disabled:opacity-50 disabled:hover:bg-primary transition-all active:transition-none flex items-center justify-center"
+              >
+                <CornerDownLeft className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
 
       {showFollowUp && session && (

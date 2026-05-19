@@ -3,6 +3,7 @@ export interface Client {
   name: string;
   company?: string;
   role?: string;
+  email?: string;
   notes?: string;
   created_at: string;
 }
