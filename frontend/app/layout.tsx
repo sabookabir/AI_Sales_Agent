@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "MemoryAI | Sales Assistant",
+  title: "RecallOS | Sales Assistant",
   description: "Memory-powered sales meeting assistant",
 };
 

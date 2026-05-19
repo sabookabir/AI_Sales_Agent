@@ -108,7 +108,7 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
         <div className="w-16 h-16 mb-4 rounded bg-card border border-border flex items-center justify-center">
           <span className="text-xl opacity-50">✦</span>
         </div>
-        <h2 className="text-sm font-semibold text-textMain tracking-tight">MemoryAI Canvas</h2>
+        <h2 className="text-sm font-semibold text-textMain tracking-tight">RecallOS Canvas</h2>
         <p className="mt-2 text-xs max-w-sm text-center leading-relaxed text-textMuted/80">
           Select a client from the sidebar or start a <strong className="text-primary font-medium">New Session</strong> to begin processing context and initiating interaction.
         </p>
@@ -160,7 +160,7 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
             
             <div className="flex-1 min-w-0 pt-1">
                <div className={`font-semibold text-xs mb-1 ${m.role === 'user' ? 'text-primary' : 'text-textMain'}`}>
-                 {m.role === 'user' ? 'You' : 'MemoryAI'}
+                 {m.role === 'user' ? 'You' : 'RecallOS'}
                </div>
                <div className={`text-[14px] leading-relaxed whitespace-pre-wrap ${m.role === 'user' ? 'text-textMain' : 'text-textMain/90'}`}>
                  {m.content}
@@ -197,7 +197,7 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
               AI
             </div>
             <div className="flex-1 min-w-0 pt-1">
-               <div className="font-semibold text-xs text-textMain mb-1">MemoryAI</div>
+               <div className="font-semibold text-xs text-textMain mb-1">RecallOS</div>
                <div className="text-[14px] leading-relaxed text-textMain/90 whitespace-pre-wrap">
                  {streamingMessage}<span className="inline-block w-1.5 h-3.5 ml-0.5 bg-primary animate-color-cycle shadow-[0_0_8px_rgba(108,99,255,0.8)]" />
                </div>

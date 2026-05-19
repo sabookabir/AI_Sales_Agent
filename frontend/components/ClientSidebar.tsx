@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Client } from "@/lib/types";
-import { Search, Plus, User, Building, Settings, LayoutDashboard, History } from "lucide-react";
+import { Search, Plus, User, Building, Settings, LayoutDashboard, History, Bug, MessageSquare, Shield } from "lucide-react";
 import NewClientModal from "./NewClientModal";
 
 interface Props {
@@ -36,20 +36,20 @@ export default function ClientSidebar({ clients, selectedClient, onSelectClient,
       {/* Brand Header */}
       <div className="p-3 flex items-center gap-2 border-b border-border">
         <div className="w-5 h-5 rounded bg-gradient-to-br from-primary to-blue-500 animate-color-cycle text-white flex items-center justify-center font-bold text-[10px]">
-          M
+          R
         </div>
-        <span className="font-semibold text-[13px] tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-textMain to-textMuted animate-gradient-x">MemoryAI</span>
+        <span className="font-semibold text-[13px] tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-textMain to-textMuted animate-gradient-x">RecallOS</span>
       </div>
 
       <div className="p-3 space-y-3">
-        <button 
+        <button
           onClick={() => setShowNewClient(true)}
           title="Create a new client session"
           className="w-full flex items-center justify-center gap-2 bg-textMain text-background hover:bg-white active:scale-[0.98] active:bg-primary/30 active:text-primary transition-all active:transition-none py-1.5 rounded font-medium text-xs shadow-sm"
         >
           <Plus className="h-3 w-3" /> New Session
         </button>
-        
+
         <div className="relative group">
           <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-textMuted group-focus-within:text-primary transition-colors" />
           <input
@@ -69,12 +69,12 @@ export default function ClientSidebar({ clients, selectedClient, onSelectClient,
 
       {/* Nav Links */}
       <div className="px-3 pb-2 space-y-0.5 border-b border-border mb-2">
-         <button className="w-full text-left px-2 py-1.5 rounded text-xs flex items-center gap-2 text-textMuted hover:text-textMain hover:bg-card active:scale-[0.98] active:bg-primary/30 active:text-primary transition-all active:transition-none">
-            <LayoutDashboard className="h-3.5 w-3.5" /> Dashboard
-         </button>
-         <button className="w-full text-left px-2 py-1.5 rounded text-xs flex items-center gap-2 text-textMuted hover:text-textMain hover:bg-card active:scale-[0.98] active:bg-primary/30 active:text-primary transition-all active:transition-none">
-            <History className="h-3.5 w-3.5" /> Session History
-         </button>
+        <button className="w-full text-left px-2 py-1.5 rounded text-xs flex items-center gap-2 text-textMuted hover:text-textMain hover:bg-card active:scale-[0.98] active:bg-primary/30 active:text-primary transition-all active:transition-none">
+          <LayoutDashboard className="h-3.5 w-3.5" /> Dashboard
+        </button>
+        <button className="w-full text-left px-2 py-1.5 rounded text-xs flex items-center gap-2 text-textMuted hover:text-textMain hover:bg-card active:scale-[0.98] active:bg-primary/30 active:text-primary transition-all active:transition-none">
+          <History className="h-3.5 w-3.5" /> Session History
+        </button>
       </div>
 
       <div className="px-3 py-1.5 text-[10px] font-semibold text-textMuted uppercase tracking-wider">
@@ -91,7 +91,7 @@ export default function ClientSidebar({ clients, selectedClient, onSelectClient,
             style={{ animationDelay: `${i * 0.05}s` }}
           >
             {selectedClient?.id === client.id && (
-               <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-blue-400 to-purple-500 rounded-l shadow-[0_0_10px_rgba(108,99,255,0.5)]"></div>
+              <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-blue-400 to-purple-500 rounded-l shadow-[0_0_10px_rgba(108,99,255,0.5)]"></div>
             )}
             <div className={`font-medium text-[13px] flex items-center gap-2 ${selectedClient?.id === client.id ? "pl-2" : "pl-1 transition-all duration-300 group-hover:pl-2"}`}>
               <User className={`h-3.5 w-3.5 ${selectedClient?.id === client.id ? 'text-primary drop-shadow-[0_0_8px_rgba(108,99,255,0.8)]' : 'text-textMuted'}`} /> {client.name}
@@ -110,13 +110,23 @@ export default function ClientSidebar({ clients, selectedClient, onSelectClient,
         )}
       </div>
 
-      <div className="p-3 border-t border-border">
-         <button 
-           onClick={onSettingsClick}
-           className="w-full text-left px-2 py-1.5 rounded text-xs flex items-center gap-2 text-textMuted hover:text-textMain hover:bg-card active:scale-[0.98] active:bg-primary/30 active:text-primary transition-all active:transition-none"
-         >
-            <Settings className="h-3.5 w-3.5" /> Settings
-         </button>
+      {/* Settings & Footer Links */}
+      <div className="p-4 border-t border-border text-xs text-textMuted space-y-3 bg-card">
+        <button 
+          onClick={onSettingsClick}
+          className="flex items-center gap-2 hover:text-textMain transition-colors w-full text-left font-medium"
+        >
+          <Settings className="h-3.5 w-3.5 text-primary" /> Settings
+        </button>
+        <button className="flex items-center gap-2 hover:text-textMain transition-colors w-full text-left" onClick={() => alert("Bug report feature coming soon.")}>
+          <Bug className="h-3.5 w-3.5" /> Report a Bug
+        </button>
+        <button className="flex items-center gap-2 hover:text-textMain transition-colors w-full text-left" onClick={() => alert("Feedback feature coming soon.")}>
+          <MessageSquare className="h-3.5 w-3.5" /> Send Feedback
+        </button>
+        <button className="flex items-center gap-2 hover:text-textMain transition-colors w-full text-left" onClick={() => alert("Privacy Policy coming soon.")}>
+          <Shield className="h-3.5 w-3.5" /> Privacy Policy
+        </button>
       </div>
 
       {showNewClient && (
