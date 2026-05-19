@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Client, Session, Message } from "@/lib/types";
 import { sendChatMessage } from "@/lib/api";
-import { Send, FileText, CornerDownLeft, Loader2, User } from "lucide-react";
+import { FileText, CornerDownLeft, Loader2, User } from "lucide-react";
 import FollowUpModal from "./FollowUpModal";
 
 interface Props {
@@ -118,21 +118,22 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
 
   const getModelBadgeColor = (model?: string) => {
     if (!model) return "";
-    if (model.includes("70b")) return "text-danger bg-danger/10 border-danger/20";
-    if (model.includes("mixtral")) return "text-warning bg-warning/10 border-warning/20";
-    return "text-success bg-success/10 border-success/20"; // 8b
+    if (model.includes("70b")) return "text-danger bg-danger/10 border-danger/20 shadow-[0_0_6px_rgba(244,63,94,0.15)]";
+    if (model.includes("mixtral")) return "text-warning bg-warning/10 border-warning/20 shadow-[0_0_6px_rgba(234,179,8,0.15)]";
+    return "text-success bg-success/10 border-success/20 shadow-[0_0_6px_rgba(16,185,129,0.15)]"; // 8b
   };
 
   return (
     <div className="flex-1 flex flex-col relative bg-background">
 
       {messages.length > 0 && session && (
-        <div className="absolute top-4 right-4 z-10 hidden sm:block">
+        <div className="absolute top-4 right-4 z-30 hidden sm:block">
           <button 
             onClick={() => setShowFollowUp(true)}
-            className="flex items-center gap-1.5 bg-card hover:bg-cardHover active:scale-[0.98] active:bg-primary/30 active:text-primary active:border-primary/50 border border-border text-textMain px-3 py-1.5 rounded shadow-sm text-xs font-medium transition-all active:transition-none"
+            className="group flex items-center gap-2 bg-[#12141A]/80 hover:bg-[#161922] border border-primary/30 hover:border-primary/60 text-textMain px-3.5 py-1.5 rounded-lg shadow-[0_4px_12px_rgba(0,0,0,0.5),0_0_10px_rgba(108,99,255,0.15)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] text-xs font-semibold backdrop-blur"
           >
-            <FileText className="h-3.5 w-3.5 text-primary" /> Generate Follow-up
+            <FileText className="h-3.5 w-3.5 text-primary group-hover:animate-pulse" />
+            <span>Generate Follow-up</span>
           </button>
         </div>
       )}
@@ -152,13 +153,25 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
         )}
 
         {messages.map((m, i) => (
-          <div key={i} className={`flex gap-3 max-w-4xl mx-auto animate-slide-up`} style={{ animationDelay: `${i * 0.05}s` }}>
+          <div 
+            key={i} 
+            className={`flex gap-4 max-w-4xl mx-auto p-4 rounded-xl border transition-all duration-300 hover:-translate-y-0.5 animate-slide-up ${
+              m.role === 'user' 
+                ? 'border-border/40 bg-[#12141A]/35 hover:bg-[#12141A]/55 hover:border-border/70 shadow-sm' 
+                : 'border-primary/10 bg-primary/[0.015] hover:bg-primary/[0.03] hover:border-primary/20 shadow-sm'
+            }`} 
+            style={{ animationDelay: `${i * 0.05}s` }}
+          >
             {/* Avatar */}
-            <div className={`w-8 h-8 rounded shrink-0 flex items-center justify-center text-xs font-bold ${m.role === 'user' ? 'bg-gradient-to-br from-primary to-blue-500 text-white shadow-sm' : 'bg-card border border-border text-textMain'}`}>
+            <div className={`w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold ${
+              m.role === 'user' 
+                ? 'bg-gradient-to-br from-primary to-blue-500 text-white shadow-[0_2px_8px_rgba(108,99,255,0.3)]' 
+                : 'bg-card border border-border text-textMain shadow-sm'
+            }`}>
               {m.role === 'user' ? 'U' : 'AI'}
             </div>
             
-            <div className="flex-1 min-w-0 pt-1">
+            <div className="flex-1 min-w-0 pt-0.5">
                <div className={`font-semibold text-xs mb-1 ${m.role === 'user' ? 'text-primary' : 'text-textMain'}`}>
                  {m.role === 'user' ? 'You' : 'RecallOS'}
                </div>
@@ -180,11 +193,11 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
         
         {/* Loading / Thinking State */}
         {isLoading && (
-          <div className={`flex gap-3 max-w-4xl mx-auto animate-fade-in`}>
-            <div className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-xs font-bold bg-card border border-border text-textMain animate-color-cycle shadow-[0_0_10px_rgba(108,99,255,0.2)]">
+          <div className="flex gap-4 max-w-4xl mx-auto p-4 rounded-xl border border-primary/10 bg-primary/[0.01] animate-pulse">
+            <div className="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold bg-card border border-border text-textMain animate-color-cycle shadow-[0_0_10px_rgba(108,99,255,0.2)]">
               AI
             </div>
-            <div className="flex-1 min-w-0 pt-2 flex items-center gap-2 text-primary text-xs font-medium animate-color-cycle">
+            <div className="flex-1 min-w-0 pt-1.5 flex items-center gap-2 text-primary text-xs font-semibold animate-color-cycle">
                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Thinking...
             </div>
           </div>
@@ -192,8 +205,8 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
         
         {/* Streaming State */}
         {isStreaming && (
-          <div className={`flex gap-3 max-w-4xl mx-auto animate-fade-in`}>
-            <div className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-xs font-bold bg-card border border-border text-textMain">
+          <div className="flex gap-4 max-w-4xl mx-auto p-4 rounded-xl border border-primary/10 bg-primary/[0.02]">
+            <div className="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold bg-card border border-border text-textMain">
               AI
             </div>
             <div className="flex-1 min-w-0 pt-1">

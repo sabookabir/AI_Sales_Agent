@@ -67,14 +67,19 @@ export default function MemoryPanel({ memories, isLoading }: Props) {
           ) : (
             <div className="space-y-2.5">
               {memories.map((mem, i) => (
-                <div key={mem.id} className="bg-card border border-border rounded-lg p-2.5 shadow-sm hover:border-textMuted hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 ease-out group animate-slide-up" style={{ animationDelay: `${i * 0.1}s` }}>
-                  <p className="text-[12px] leading-relaxed text-textMain mb-2.5">{mem.fact}</p>
+                <div 
+                  key={mem.id} 
+                  className="bg-[#12141A]/50 border border-border/40 hover:border-primary/30 rounded-lg p-3 shadow-sm hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_8px_rgba(108,99,255,0.05)] transition-all duration-300 ease-out group animate-slide-up" 
+                  style={{ animationDelay: `${i * 0.1}s` }}
+                >
+                  <p className="text-[12px] leading-relaxed text-textMain/90 mb-3">{mem.fact}</p>
                   <div className="flex items-center justify-between">
-                    <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${getBadgeColor(mem.category)}`}>
+                    <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider flex items-center gap-1 ${getBadgeColor(mem.category)}`}>
+                      <span className="w-1 h-1 rounded-full bg-current opacity-80 animate-pulse"></span>
                       {mem.category.replace("_", " ")}
                     </span>
                     <div className="flex items-center gap-1.5" title={`Confidence: ${mem.confidence * 100}%`}>
-                      <span className="text-[9px] text-textMuted font-mono group-hover:text-textMain transition-colors">{Math.round(mem.confidence * 100)}%</span>
+                      <span className="text-[9px] text-textMuted font-mono group-hover:text-textMain/80 transition-colors">{Math.round(mem.confidence * 100)}%</span>
                     </div>
                   </div>
                 </div>

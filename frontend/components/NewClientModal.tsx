@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/api";
-import { X, Save, UserPlus, Building, Briefcase, AlignLeft, GripHorizontal, Mail } from "lucide-react";
+import { X, Save, UserPlus, GripHorizontal, Mail } from "lucide-react";
 
 export default function NewClientModal({ onClose, onCreated }: { onClose: () => void, onCreated: () => void }) {
   const [name, setName] = useState("");
