@@ -13,14 +13,16 @@ PRICING = {
     "llama-3.3-70b-versatile": {"input": 0.59, "output": 0.79},
 }
 
-def get_groq_completion(prompt: str, system_message: str, model: str = "llama-3.1-8b-instant", temperature: float = 0.5):
+def get_groq_completion(prompt: str, system_message: str, model: str = "llama-3.1-8b-instant", temperature: float = 0.5, history: list = None):
     try:
+        messages = [{"role": "system", "content": system_message}]
+        if history:
+            messages.extend(history)
+        messages.append({"role": "user", "content": prompt})
+        
         completion = groq_client.chat.completions.create(
             model=model,
-            messages=[
-                {"role": "system", "content": system_message},
-                {"role": "user", "content": prompt}
-            ],
+            messages=messages,
             temperature=temperature,
             max_tokens=1024,
         )

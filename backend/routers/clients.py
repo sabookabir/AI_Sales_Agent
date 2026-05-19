@@ -26,6 +26,8 @@ async def create_client(client: ClientCreate):
         }).execute()
         return res.data[0]
     except Exception as e:
+        print(f"DEBUG CREATE CLIENT ERROR: {str(e)}")
+        logging.error(f"Error creating client: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/clients/{client_id}/memory")
@@ -33,6 +35,17 @@ async def get_client_memory(client_id: str):
     try:
         res = supabase.table("memories").select("*").eq("client_id", client_id).order("confidence", desc=True).execute()
         return res.data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.delete("/clients/{client_id}/memory")
+async def clear_client_memory(client_id: str):
+    try:
+        res = supabase.table("memories").delete().eq("client_id", client_id).execute()
+        
+        # We should also clear the meeting context for this client?
+        # The request just says clear memory, so we'll just delete memories.
+        return {"status": "success", "message": "Memory cleared"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

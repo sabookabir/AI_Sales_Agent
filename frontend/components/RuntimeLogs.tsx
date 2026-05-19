@@ -6,7 +6,6 @@ import { format } from "date-fns";
 
 export default function RuntimeLogs({ logs, sessionCost }: { logs: Log[], sessionCost: number }) {
   const exportCSV = () => {
-    // Basic CSV export
     const headers = "timestamp,model,complexity,tokens_in,tokens_out,cost,latency_ms\n";
     const rows = logs.map(l => 
       `${l.created_at},${l.model_used},${l.task_complexity},${l.tokens_input},${l.tokens_output},${l.cost_usd},${l.latency_ms}`
@@ -21,60 +20,59 @@ export default function RuntimeLogs({ logs, sessionCost }: { logs: Log[], sessio
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0D0F14] text-[#E8E9F0]">
-      <div className="p-3 border-b border-[#2A2D3E] flex items-center justify-between sticky top-0 bg-[#0D0F14] z-10">
-        <div className="flex items-center gap-2">
-          <Terminal className="h-4 w-4 text-[#8B8FA8]" />
-          <span className="font-semibold text-xs text-[#8B8FA8] uppercase tracking-wider">Cascadeflow Logs</span>
-        </div>
-        <button onClick={exportCSV} className="text-[#8B8FA8] hover:text-white transition-colors" title="Export CSV">
-          <Download className="h-4 w-4" />
+    <div className="flex flex-col h-full bg-background text-textMain relative">
+      {/* Action button absolutely positioned so it's always visible if drawer is open */}
+      <div className="absolute top-3 right-4 z-20">
+        <button onClick={exportCSV} className="text-textMuted hover:text-textMain bg-card border border-border hover:border-textMuted active:scale-95 active:bg-primary/20 active:border-primary/50 px-2 py-1 rounded transition-all active:transition-none flex items-center gap-1.5 shadow-sm" title="Export CSV">
+          <Download className="h-3 w-3" />
+          <span className="text-[10px] uppercase font-semibold">Export Logs</span>
         </button>
       </div>
 
-      <div className="flex-1 overflow-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="sticky top-0 bg-[#1A1D27] text-[#8B8FA8]">
+      <div className="flex-1 overflow-auto custom-scrollbar p-1">
+        <table className="w-full text-left text-[11px]">
+          <thead className="sticky top-0 bg-background text-textMuted z-10 border-b border-border/50">
             <tr>
-              <th className="font-medium p-2 pl-4">Time</th>
-              <th className="font-medium p-2">Model</th>
-              <th className="font-medium p-2">Type</th>
-              <th className="font-medium p-2 text-right">Tokens</th>
-              <th className="font-medium p-2 text-right">Latency</th>
-              <th className="font-medium p-2 pr-4 text-right">Cost</th>
+              <th className="font-semibold p-2.5 pl-4 uppercase tracking-wider">Time</th>
+              <th className="font-semibold p-2.5 uppercase tracking-wider">Model</th>
+              <th className="font-semibold p-2.5 uppercase tracking-wider">Type</th>
+              <th className="font-semibold p-2.5 text-right uppercase tracking-wider">Tokens</th>
+              <th className="font-semibold p-2.5 text-right uppercase tracking-wider">Latency</th>
+              <th className="font-semibold p-2.5 pr-4 text-right uppercase tracking-wider">Cost</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#2A2D3E]">
+          <tbody className="divide-y divide-border/30">
             {logs.map(log => (
-              <tr key={log.id} className="hover:bg-[#1A1D27] transition-colors">
-                <td className="p-2 pl-4 text-[#8B8FA8] whitespace-nowrap">
+              <tr key={log.id} className="hover:bg-card transition-colors group">
+                <td className="p-2.5 pl-4 text-textMuted font-mono group-hover:text-textMain transition-colors">
                   {format(new Date(log.created_at), "HH:mm:ss")}
                 </td>
-                <td className="p-2 truncate max-w-[80px]" title={log.model_used}>
-                  {log.model_used.replace("-8192", "").replace("-32768", "")}
+                <td className="p-2.5 font-mono text-textMain" title={log.model_used}>
+                  {log.model_used.replace("-8192", "").replace("-32768", "").replace("-instant", "").replace("-versatile", "")}
                 </td>
-                <td className="p-2">
-                  <span className={`px-1.5 py-0.5 rounded text-[10px] ${log.task_complexity === 'COMPLEX' ? 'bg-red-500/20 text-red-400' : log.task_complexity === 'MEDIUM' ? 'bg-amber-500/20 text-amber-400' : 'bg-green-500/20 text-green-400'}`}>
-                    {log.task_complexity.substring(0, 3)}
+                <td className="p-2.5">
+                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold tracking-widest border uppercase ${log.task_complexity === 'COMPLEX' ? 'bg-danger/10 text-danger border-danger/20' : log.task_complexity === 'MEDIUM' ? 'bg-warning/10 text-warning border-warning/20' : 'bg-success/10 text-success border-success/20'}`}>
+                    {log.task_complexity}
                   </span>
                 </td>
-                <td className="p-2 text-right text-[#8B8FA8]">{log.tokens_input + log.tokens_output}</td>
-                <td className="p-2 text-right">{log.latency_ms}ms</td>
-                <td className="p-2 pr-4 text-right font-mono">${log.cost_usd.toFixed(4)}</td>
+                <td className="p-2.5 text-right text-textMuted font-mono group-hover:text-textMain transition-colors">{log.tokens_input + log.tokens_output}</td>
+                <td className="p-2.5 text-right font-mono text-warning">{log.latency_ms}ms</td>
+                <td className="p-2.5 pr-4 text-right font-mono text-success">${log.cost_usd.toFixed(4)}</td>
               </tr>
             ))}
           </tbody>
         </table>
         {logs.length === 0 && (
-          <div className="text-xs text-[#8B8FA8] text-center mt-6">
-            No runtime logs available.
+          <div className="flex flex-col items-center justify-center py-8 text-textMuted opacity-60">
+            <Terminal className="h-6 w-6 mb-2" />
+            <span className="text-[10px] uppercase tracking-widest">Awaiting execution...</span>
           </div>
         )}
       </div>
       
-      <div className="p-3 border-t border-[#2A2D3E] bg-[#1A1D27] flex justify-between items-center text-xs">
-        <span className="text-[#8B8FA8]">Session Cost Total:</span>
-        <span className="font-mono text-[#00D4AA] font-semibold">${sessionCost.toFixed(5)}</span>
+      <div className="p-3 border-t border-border bg-card flex justify-between items-center text-[11px]">
+        <span className="text-textMuted uppercase tracking-widest font-semibold">Session Total Cost</span>
+        <span className="font-mono text-success font-bold text-[13px]">${sessionCost.toFixed(5)}</span>
       </div>
     </div>
   );
