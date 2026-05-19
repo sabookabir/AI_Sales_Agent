@@ -6,9 +6,10 @@ import { Brain, Trash2, Tag, Activity } from "lucide-react";
 interface Props {
   memories: Memory[];
   isLoading?: boolean;
+  onClearMemory?: () => void;
 }
 
-export default function MemoryPanel({ memories, isLoading }: Props) {
+export default function MemoryPanel({ memories, isLoading, onClearMemory }: Props) {
   const getBadgeColor = (category: string) => {
     switch(category) {
       case "preference": return "text-primary bg-primary/10 border-primary/20";
@@ -26,7 +27,7 @@ export default function MemoryPanel({ memories, isLoading }: Props) {
           <Brain className="h-4 w-4 text-pink-500 drop-shadow-[0_0_8px_rgba(236,72,153,0.8)] animate-pulse" />
           <span className="font-semibold text-sm tracking-tight">Client Context</span>
         </div>
-        <button className="text-textMuted hover:text-danger hover:bg-danger/10 active:scale-95 active:bg-danger/20 p-1.5 rounded transition-all active:transition-none flex items-center gap-1.5" title="Clear Memory">
+        <button onClick={onClearMemory} className="text-textMuted hover:text-danger hover:bg-danger/10 active:scale-95 active:bg-danger/20 p-1.5 rounded transition-all active:transition-none flex items-center gap-1.5" title="Clear Memory">
           <Trash2 className="h-3.5 w-3.5" />
           <span className="text-[10px] uppercase font-semibold hidden xl:inline-block">Clear</span>
         </button>

@@ -27,6 +27,10 @@ async def chat(request: ChatRequest, background_tasks: BackgroundTasks):
         res = supabase.table("conversations").insert({"client_id": request.client_id}).execute()
         session_id = res.data[0]["id"]
         
+    # Fetch recent history
+    res = supabase.table("meeting_context").select("*").eq("session_id", session_id).order("created_at").limit(10).execute()
+    history = [{"role": msg["role"], "content": msg["content"]} for msg in res.data if msg["role"] in ["user", "assistant"]]
+        
     # save user message
     supabase.table("meeting_context").insert({
         "session_id": session_id,
@@ -46,7 +50,8 @@ Be concise, helpful, and professional."""
         prompt=request.message,
         system_message=system_prompt,
         model=model,
-        temperature=0.7
+        temperature=0.7,
+        history=history
     )
     
     response_content = groq_result["content"]
@@ -59,7 +64,8 @@ Be concise, helpful, and professional."""
             prompt=request.message,
             system_message=system_prompt,
             model=model,
-            temperature=0.7
+            temperature=0.7,
+            history=history
         )
         response_content = groq_result["content"]
 

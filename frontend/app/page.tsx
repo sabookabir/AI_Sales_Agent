@@ -7,7 +7,7 @@ import MemoryPanel from "@/components/MemoryPanel";
 import RuntimeLogs from "@/components/RuntimeLogs";
 import StatBar from "@/components/StatBar";
 import SettingsModal from "@/components/SettingsModal";
-import { getClients, getClientMemory, getStats, getLogs, getClientSessions } from "@/lib/api";
+import { getClients, getClientMemory, getStats, getLogs, getClientSessions, clearClientMemory } from "@/lib/api";
 import { Client, Memory, Session, Log, Stats } from "@/lib/types";
 import { ChevronUp, ChevronDown } from "lucide-react";
 
@@ -121,13 +121,18 @@ export default function Dashboard() {
 
           {/* Right Sidebar (Memory) - 20% Desktop, hidden on tablet/mobile */}
           <div className="hidden xl:flex flex-col w-[300px] 2xl:w-1/4 h-full border-l border-border bg-card">
-             <MemoryPanel memories={memories} isLoading={isMemoryLoading} />
+             <MemoryPanel memories={memories} isLoading={isMemoryLoading} onClearMemory={async () => {
+                if (selectedClient && confirm('Are you sure you want to clear all memory for this client?')) {
+                  await clearClientMemory(selectedClient.id);
+                  fetchClientData(selectedClient);
+                }
+             }} />
           </div>
         </div>
 
         {/* Collapsible Bottom Drawer for Logs */}
         <div 
-          className={`absolute bottom-0 left-0 right-0 bg-card border-t border-border transition-all duration-300 ease-in-out flex flex-col shadow-2xl z-20 ${
+          className={`bg-card border-t border-border transition-all duration-300 ease-in-out flex flex-col shadow-2xl z-20 shrink-0 ${
             isDrawerOpen ? 'h-1/2 md:h-2/5' : 'h-10'
           }`}
         >

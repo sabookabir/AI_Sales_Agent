@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from "react";
 import { Client } from "@/lib/types";
 import { Search, Plus, User, Building, Settings, LayoutDashboard, History, Bug, MessageSquare, Shield } from "lucide-react";
 import NewClientModal from "./NewClientModal";
+import InfoModal from "./InfoModal";
+import Image from "next/image";
 
 interface Props {
   clients: Client[];
@@ -16,6 +18,7 @@ interface Props {
 export default function ClientSidebar({ clients, selectedClient, onSelectClient, onRefresh, onSettingsClick }: Props) {
   const [search, setSearch] = useState("");
   const [showNewClient, setShowNewClient] = useState(false);
+  const [infoModalType, setInfoModalType] = useState<'bug' | 'feedback' | 'privacy' | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -35,8 +38,8 @@ export default function ClientSidebar({ clients, selectedClient, onSelectClient,
     <div className="flex flex-col h-full bg-background text-textMain">
       {/* Brand Header */}
       <div className="p-3 flex items-center gap-2 border-b border-border">
-        <div className="w-5 h-5 rounded bg-gradient-to-br from-primary to-blue-500 animate-color-cycle text-white flex items-center justify-center font-bold text-[10px]">
-          R
+        <div className="w-6 h-6 rounded flex items-center justify-center">
+          <Image src="/logo.png" alt="RecallOS Logo" width={24} height={24} className="rounded" />
         </div>
         <span className="font-semibold text-[13px] tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-textMain to-textMuted animate-gradient-x">RecallOS</span>
       </div>
@@ -118,19 +121,22 @@ export default function ClientSidebar({ clients, selectedClient, onSelectClient,
         >
           <Settings className="h-3.5 w-3.5 text-primary" /> Settings
         </button>
-        <button className="flex items-center gap-2 hover:text-textMain transition-colors w-full text-left" onClick={() => alert("Bug report feature coming soon.")}>
+        <button className="flex items-center gap-2 hover:text-textMain transition-colors w-full text-left" onClick={() => setInfoModalType('bug')}>
           <Bug className="h-3.5 w-3.5" /> Report a Bug
         </button>
-        <button className="flex items-center gap-2 hover:text-textMain transition-colors w-full text-left" onClick={() => alert("Feedback feature coming soon.")}>
+        <button className="flex items-center gap-2 hover:text-textMain transition-colors w-full text-left" onClick={() => setInfoModalType('feedback')}>
           <MessageSquare className="h-3.5 w-3.5" /> Send Feedback
         </button>
-        <button className="flex items-center gap-2 hover:text-textMain transition-colors w-full text-left" onClick={() => alert("Privacy Policy coming soon.")}>
+        <button className="flex items-center gap-2 hover:text-textMain transition-colors w-full text-left" onClick={() => setInfoModalType('privacy')}>
           <Shield className="h-3.5 w-3.5" /> Privacy Policy
         </button>
       </div>
 
       {showNewClient && (
         <NewClientModal onClose={() => setShowNewClient(false)} onCreated={onRefresh} />
+      )}
+      {infoModalType && (
+        <InfoModal type={infoModalType} onClose={() => setInfoModalType(null)} />
       )}
     </div>
   );

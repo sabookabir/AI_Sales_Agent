@@ -124,7 +124,7 @@ export default function ChatPanel({ client, session, onSessionUpdate, onActivity
   };
 
   return (
-    <div className="flex-1 flex flex-col relative bg-background">
+    <div className="flex-1 flex flex-col relative bg-background min-h-0">
 
       {messages.length > 0 && session && (
         <div className="absolute top-4 right-4 z-30 hidden sm:block">
